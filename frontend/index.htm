@@ -31,7 +31,7 @@
     <style>
         .bg-japanese-pattern {
             background-color: #070709;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 100% 150%, #070709 24%, #111117 25%, #111117 28%, #070709 29%, #070709 36%, #111117 36%, #111117 40%, transparent 40%, transparent),
                 radial-gradient(circle at 0 150%, #070709 24%, #111117 25%, #111117 28%, #070709 29%, #070709 36%, #111117 36%, #111117 40%, transparent 40%, transparent),
                 radial-gradient(circle at 50% 100%, #111117 10%, #070709 11%, #070709 23%, #111117 24%, #111117 30%, #070709 31%, #070709 43%, #111117 44%, #111117 50%, #070709 51%, #070709 63%, #111117 64%, #111117 71%, transparent 71%, transparent);
@@ -50,9 +50,12 @@
         }
         .animate-modal { animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=number] { -moz-appearance: textfield; }
+       input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #070709; }
@@ -64,23 +67,116 @@
 
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
 
-    <!-- BARRA LATERAL RETRÁTIL (Estética Kuro-Urushi) -->
+    <!-- TELA DE AUTENTICAÇÃO (ENTRAR / CRIAR CONTA / RECUPERAR SENHA) -->
+    <div id="auth-gate" class="fixed inset-0 z-40 bg-japanese-pattern flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-kuro-900/95 border border-kuro-800 rounded-3xl p-7 shadow-2xl relative overflow-hidden animate-modal">
+            <div class="absolute -right-6 -top-6 font-serifjp text-8xl text-white/[0.03] font-black select-none pointer-events-none">侍</div>
+
+            <div class="flex items-center gap-3.5 mb-6 relative z-10">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-akane-500 via-akane-600 to-akane-900 border border-kinpaku-500/40 flex items-center justify-center shadow-xl shadow-akane-900/50 shrink-0">
+                    <span class="font-serifjp font-black text-2xl text-white">和</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-serifjp font-black text-lg tracking-widest text-white">KUROGANE</h1>
+                        <span class="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-kinpaku-500/15 text-kinpaku-400 border border-kinpaku-500/30 font-bold">極上</span>
+                    </div>
+                    <p class="text-xs text-zinc-400 font-serifjp">Acesso Restrito • Estoque & Cardápio por Conta</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-kuro-950 border border-kuro-800 mb-6 relative z-10">
+                <button type="button" id="tab-login" onclick="alternarModoAuth('login')" class="py-2 rounded-lg text-xs font-semibold bg-akane-600 text-white transition">Entrar</button>
+                <button type="button" id="tab-registro" onclick="alternarModoAuth('registro')" class="py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">Criar Conta</button>
+                <button type="button" id="tab-recuperar" onclick="alternarModoAuth('recuperar')" class="py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">Recuperar</button>
+            </div>
+
+            <!-- FORMULÁRIO LOGIN / CADASTRO -->
+            <form id="form-auth" onsubmit="enviarAutenticacao(event)" class="space-y-4 relative z-10">
+                <div id="campo-nome-auth" class="hidden">
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nome do Responsável / Restaurante *</label>
+                    <input type="text" id="auth-nome" placeholder="Ex: Gabriel Cardoso" class="w-full bg-kuro-950 border border-kuro-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-akane-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">E-mail *</label>
+                    <input type="email" id="auth-email" required placeholder="chef@kurogane.jp" class="w-full bg-kuro-950 border border-kuro-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-akane-500">
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="block text-xs font-medium text-zinc-400">Senha (mín. 8 caracteres) *</label>
+                        <button type="button" id="link-esqueci-senha" onclick="alternarModoAuth('recuperar')" class="text-[11px] text-kinpaku-400 hover:underline">Esqueci minha senha</button>
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="auth-senha" required minlength="8" placeholder="••••••••" class="w-full bg-kuro-950 border border-kuro-800 rounded-xl pl-4 pr-11 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-akane-500">
+                        <button type="button" onclick="alternarVisibilidadeSenha('auth-senha', 'icone-olho-auth')" title="Mostrar ou ocultar senha" class="absolute right-3 top-2.5 text-zinc-400 hover:text-kinpaku-400 transition">
+                            <i id="icone-olho-auth" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-submit-auth" class="w-full py-3 rounded-xl bg-gradient-to-r from-akane-600 to-akane-500 hover:from-akane-500 text-sm font-bold text-white shadow-lg shadow-akane-900/40 transition">
+                    Entrar na Cozinha
+                </button>
+            </form>
+
+            <!-- FORMULÁRIO RECUPERAÇÃO / REDEFINIÇÃO DE SENHA -->
+            <div id="painel-recuperar" class="hidden space-y-4 relative z-10">
+                <form onsubmit="solicitarCodigoRecuperacao(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">E-mail cadastrado *</label>
+                        <input type="email" id="rec-email" required placeholder="chef@kurogane.jp" class="w-full bg-kuro-950 border border-kuro-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-kinpaku-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-kuro-850 hover:bg-kuro-800 border border-kinpaku-500/40 text-xs font-bold text-kinpaku-400 transition">
+                        Enviar Código de 6 Dígitos por E-mail
+                    </button>
+                </form>
+
+                <div id="aviso-codigo-local" class="hidden p-3 rounded-xl bg-kinpaku-500/10 border border-kinpaku-500/30 text-xs text-kinpaku-300"></div>
+
+                <form onsubmit="confirmarRedefinicaoSenha(event)" class="space-y-3 pt-3 border-t border-kuro-800">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Código de 6 dígitos recebido *</label>
+                        <input type="text" id="rec-codigo" required maxlength="6" pattern="\d{6}" placeholder="000000" class="w-full bg-kuro-950 border border-kuro-800 rounded-xl px-4 py-2.5 text-sm tracking-widest text-center font-mono text-kinpaku-400 focus:outline-none focus:border-akane-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nova Senha (mín. 8 caracteres) *</label>
+                        <div class="relative">
+                            <input type="password" id="rec-nova-senha" required minlength="8" placeholder="••••••••" class="w-full bg-kuro-950 border border-kuro-800 rounded-xl pl-4 pr-11 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-akane-500">
+                            <button type="button" onclick="alternarVisibilidadeSenha('rec-nova-senha', 'icone-olho-rec')" title="Mostrar ou ocultar senha" class="absolute right-3 top-2.5 text-zinc-400 hover:text-kinpaku-400 transition">
+                                <i id="icone-olho-rec" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-akane-600 to-akane-500 hover:from-akane-500 text-sm font-bold text-white shadow-lg shadow-akane-900/40 transition">
+                        Redefinir Senha
+                    </button>
+                </form>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-kuro-800/80 flex items-center justify-between text-[11px] text-zinc-500 relative z-10">
+                <span>Hash scrypt + Token HMAC</span>
+                <span id="auth-status-api" class="text-kinpaku-400">Verificando API...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA LATERAL RETRÁTIL -->
     <aside id="sidebar" class="w-72 bg-kuro-900/95 backdrop-blur-2xl border-r border-kuro-800 flex flex-col justify-between p-5 shrink-0 relative z-20 shadow-2xl transition-all duration-300 ease-in-out">
         <div class="absolute top-0 right-0 w-[1px] h-full bg-gradient-to-b from-transparent via-kinpaku-500/30 to-transparent"></div>
 
-        <!-- Botão Extravagante Temático para Recolher/Expandir a Barra (Estilo Selo de Leque/Biombo) -->
         <button onclick="toggleSidebar()" title="Recolher/Expandir Menu" class="absolute -right-4 top-8 w-8 h-8 rounded-full bg-gradient-to-br from-kuro-850 to-akane-900 border border-kinpaku-500/60 text-kinpaku-400 hover:text-white flex items-center justify-center shadow-lg shadow-black/80 hover:scale-110 transition-all z-30 group">
             <i id="sidebar-icon" data-lucide="chevron-left" class="w-4 h-4 transition-transform group-hover:rotate-180"></i>
         </button>
 
         <div id="sidebar-content" class="overflow-hidden transition-opacity duration-200">
-            <!-- Header Marca com Selo Tradicional Hanko -->
             <div class="flex items-center gap-3.5 mb-8 px-2 pt-2">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-akane-500 via-akane-600 to-akane-900 border border-kinpaku-500/40 flex items-center justify-center shadow-xl shadow-akane-900/50 shrink-0 relative overflow-hidden">
                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.2),transparent)]"></div>
                     <span class="font-serifjp font-black text-2xl text-white tracking-tighter drop-shadow-md">和</span>
                 </div>
-                <div class="sidebar-text-wrap">
+                <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-serifjp font-black text-base tracking-widest text-zinc-100">KUROGANE</h1>
                         <span class="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-kinpaku-500/15 text-kinpaku-400 border border-kinpaku-500/30 font-bold">極上</span>
@@ -89,7 +185,6 @@
                 </div>
             </div>
 
-            <!-- Ornamento Divisor -->
             <div class="flex items-center gap-2 px-3 mb-3">
                 <div class="h-[1px] flex-1 bg-gradient-to-r from-kinpaku-500/40 to-transparent"></div>
                 <span class="text-[9px] font-serifjp uppercase tracking-[0.25em] text-kinpaku-500/80">Operation</span>
@@ -98,20 +193,20 @@
 
             <nav class="space-y-2">
                 <button onclick="mudarAba('dashboard')" id="btn-dashboard" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-gradient-to-r from-akane-600 to-akane-500 text-white font-medium shadow-lg shadow-akane-900/50 transition-all duration-300">
-                    <div class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span class="text-sm sidebar-label">Visão Geral</span></div>
-                    <span class="font-serifjp text-xs opacity-80 font-bold sidebar-label">概要</span>
+                    <div class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span class="text-sm">Visão Geral</span></div>
+                    <span class="font-serifjp text-xs opacity-80 font-bold">概要</span>
                 </button>
                 <button onclick="mudarAba('pratos')" id="btn-pratos" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-zinc-400 hover:bg-kuro-850 hover:text-zinc-100 transition-all duration-300">
-                    <div class="flex items-center gap-3"><i data-lucide="utensils" class="w-4 h-4 shrink-0"></i><span class="text-sm sidebar-label">Cardápio & Receitas</span></div>
-                    <span class="font-serifjp text-xs opacity-50 sidebar-label">料理</span>
+                    <div class="flex items-center gap-3"><i data-lucide="utensils" class="w-4 h-4 shrink-0"></i><span class="text-sm">Cardápio & Receitas</span></div>
+                    <span class="font-serifjp text-xs opacity-50">料理</span>
                 </button>
                 <button onclick="mudarAba('ingredientes')" id="btn-ingredientes" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-zinc-400 hover:bg-kuro-850 hover:text-zinc-100 transition-all duration-300">
-                    <div class="flex items-center gap-3"><i data-lucide="package" class="w-4 h-4 shrink-0"></i><span class="text-sm sidebar-label">Estoque & Insumos</span></div>
-                    <span class="font-serifjp text-xs opacity-50 sidebar-label">在庫</span>
+                    <div class="flex items-center gap-3"><i data-lucide="package" class="w-4 h-4 shrink-0"></i><span class="text-sm">Estoque & Insumos</span></div>
+                    <span class="font-serifjp text-xs opacity-50">在庫</span>
                 </button>
                 <button onclick="mudarAba('cozinheiros')" id="btn-cozinheiros" class="nav-btn w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-zinc-400 hover:bg-kuro-850 hover:text-zinc-100 transition-all duration-300">
-                    <div class="flex items-center gap-3"><i data-lucide="chef-hat" class="w-4 h-4 shrink-0"></i><span class="text-sm sidebar-label">Brigada / Sushimen</span></div>
-                    <span class="font-serifjp text-xs opacity-50 sidebar-label">職人</span>
+                    <div class="flex items-center gap-3"><i data-lucide="chef-hat" class="w-4 h-4 shrink-0"></i><span class="text-sm">Brigada / Sushimen</span></div>
+                    <span class="font-serifjp text-xs opacity-50">職人</span>
                 </button>
             </nav>
         </div>
@@ -122,7 +217,7 @@
                 <span class="text-zinc-400 font-serifjp">データベース</span>
                 <span id="status-api" class="text-kinpaku-400 font-medium flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-kinpaku-400 animate-pulse"></span> Online</span>
             </div>
-            <p class="text-[11px] text-zinc-500 relative z-10 sidebar-text-wrap">Conexão MySQL Segura</p>
+            <p class="text-[11px] text-zinc-500 relative z-10">Dados isolados por conta</p>
         </div>
     </aside>
 
@@ -138,12 +233,16 @@
             </div>
             <div class="flex items-center gap-4">
                 <div class="hidden sm:flex flex-col text-right">
-                    <span class="text-xs font-semibold text-zinc-200">Gabriel Cardoso</span>
-                    <span class="text-[11px] text-kinpaku-400 font-serifjp">Engenharia da Computação • Full-Stack</span>
+                    <span id="usuario-logado-nome" class="text-xs font-semibold text-zinc-200">Gabriel Cardoso</span>
+                    <span id="usuario-logado-email" class="text-[11px] text-kinpaku-400 font-serifjp">Engenharia da Computação • Full-Stack</span>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-kuro-850 to-kuro-950 border border-kinpaku-500/40 flex items-center justify-center text-kinpaku-400 font-serifjp font-bold text-sm shadow-md">
                     GC
                 </div>
+                <button onclick="sairDaConta()" title="Sair da conta e zerar visualização" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-kuro-850 hover:bg-akane-600 text-zinc-300 hover:text-white border border-kuro-800 text-xs font-semibold transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Sair</span>
+                </button>
             </div>
         </header>
 
@@ -418,7 +517,7 @@
                 <button onclick="fecharModal('modal-receita')" class="text-zinc-500 hover:text-zinc-300"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <input type="hidden" id="receita-prato-id">
-            
+
             <form onsubmit="adicionarItemReceita(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-kuro-950 border border-kuro-800">
                 <div class="sm:col-span-2">
                     <label class="block text-[11px] text-zinc-400 mb-1">Insumo do Estoque</label>
@@ -475,10 +574,238 @@
     <!-- JAVASCRIPT -->
     <script>
         const API_URL = 'http://localhost:3000/api';
+        const TOKEN_KEY = 'kurogane_auth_token';
+        let modoAuth = 'login';
         let limiteEstoqueBaixo = 5;
         let sidebarAberta = true;
 
-        // Função para recolher ou expandir a barra lateral com estilo japonês
+        function getToken() {
+            return sessionStorage.getItem(TOKEN_KEY) || '';
+        }
+
+        function setToken(token) {
+            if (token) sessionStorage.setItem(TOKEN_KEY, token);
+            else sessionStorage.removeItem(TOKEN_KEY);
+        }
+
+        function headersAuth(extra = {}) {
+            return {
+                ...extra,
+                'Authorization': `Bearer ${getToken()}`
+            };
+        }
+
+        function alternarVisibilidadeSenha(idInput, idIcone) {
+            const input = document.getElementById(idInput);
+            const icone = document.getElementById(idIcone);
+            if (!input || !icone) return;
+
+            const mostrando = input.type === 'text';
+            input.type = mostrando ? 'password' : 'text';
+            icone.setAttribute('data-lucide', mostrando ? 'eye' : 'eye-off');
+            lucide.createIcons();
+        }
+
+        function zerarTelaVisual() {
+            document.getElementById('total-pratos').innerText = '0';
+            document.getElementById('total-ingredientes').innerText = '0';
+            document.getElementById('total-cozinheiros').innerText = '0';
+            document.getElementById('lista-estoque-baixo').innerHTML = '<p class="text-zinc-500 text-xs py-4 text-center font-serifjp">Faça login para visualizar o estoque.</p>';
+            document.getElementById('lista-pratos-recentes').innerHTML = '<p class="text-zinc-500 text-xs py-4 text-center font-serifjp">Faça login para visualizar o cardápio.</p>';
+            document.getElementById('tabela-pratos-corpo').innerHTML = '';
+            document.getElementById('tabela-ingredientes-corpo').innerHTML = '';
+            document.getElementById('tabela-cozinheiros-corpo').innerHTML = '';
+        }
+
+        function mostrarGateAuth(visivel) {
+            const gate = document.getElementById('auth-gate');
+            if (visivel) {
+                zerarTelaVisual();
+                gate.classList.remove('hidden');
+            } else {
+                gate.classList.add('hidden');
+            }
+        }
+
+        function alternarModoAuth(modo) {
+            modoAuth = modo;
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegistro = document.getElementById('tab-registro');
+            const tabRecuperar = document.getElementById('tab-recuperar');
+            const formAuth = document.getElementById('form-auth');
+            const painelRecuperar = document.getElementById('painel-recuperar');
+            const campoNome = document.getElementById('campo-nome-auth');
+            const inputNome = document.getElementById('auth-nome');
+            const btnSubmit = document.getElementById('btn-submit-auth');
+            const linkEsqueci = document.getElementById('link-esqueci-senha');
+
+            const classeInativa = 'py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition';
+            const classeAtiva = 'py-2 rounded-lg text-xs font-semibold bg-akane-600 text-white transition';
+
+            tabLogin.className = modo === 'login' ? classeAtiva : classeInativa;
+            tabRegistro.className = modo === 'registro' ? classeAtiva : classeInativa;
+            tabRecuperar.className = modo === 'recuperar' ? classeAtiva : classeInativa;
+
+            if (modo === 'recuperar') {
+                formAuth.classList.add('hidden');
+                painelRecuperar.classList.remove('hidden');
+                const emailDigitado = document.getElementById('auth-email').value.trim();
+                if (emailDigitado) document.getElementById('rec-email').value = emailDigitado;
+                return;
+            }
+
+            painelRecuperar.classList.add('hidden');
+            formAuth.classList.remove('hidden');
+
+            if (modo === 'registro') {
+                campoNome.classList.remove('hidden');
+                inputNome.required = true;
+                linkEsqueci.classList.add('hidden');
+                btnSubmit.innerText = 'Criar Conta e Entrar';
+            } else {
+                campoNome.classList.add('hidden');
+                inputNome.required = false;
+                linkEsqueci.classList.remove('hidden');
+                btnSubmit.innerText = 'Entrar na Cozinha';
+            }
+        }
+
+        async function enviarAutenticacao(e) {
+            e.preventDefault();
+            const nome = document.getElementById('auth-nome').value.trim();
+            const email = document.getElementById('auth-email').value.trim();
+            const senha = document.getElementById('auth-senha').value;
+
+            const rota = modoAuth === 'registro' ? '/auth/registrar' : '/auth/login';
+            const corpo = modoAuth === 'registro' ? { nome, email, senha } : { email, senha };
+
+            try {
+                const res = await fetch(`${API_URL}${rota}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(corpo)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    return mostrarToast(data.erro || 'Falha na autenticação.', 'erro');
+                }
+
+                setToken(data.token);
+                aplicarUsuarioNaInterface(data.usuario);
+                mostrarGateAuth(false);
+                mostrarToast(data.mensagem || 'Bem-vindo!', 'sucesso');
+                document.getElementById('form-auth').reset();
+                atualizarTudo();
+            } catch {
+                mostrarToast('Não foi possível conectar ao servidor Node.js.', 'erro');
+            }
+        }
+
+        async function solicitarCodigoRecuperacao(e) {
+            e.preventDefault();
+            const email = document.getElementById('rec-email').value.trim();
+            const avisoLocal = document.getElementById('aviso-codigo-local');
+
+            try {
+                const res = await fetch(`${API_URL}/auth/esqueci-senha`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    return mostrarToast(data.erro || 'Erro ao solicitar código.', 'erro');
+                }
+
+                mostrarToast(data.mensagem, 'info');
+                if (data.codigoLocal) {
+                    avisoLocal.classList.remove('hidden');
+                    avisoLocal.innerText = `Modo local (sem SMTP configurado): seu código temporário é ${data.codigoLocal}`;
+                    document.getElementById('rec-codigo').value = data.codigoLocal;
+                } else {
+                    avisoLocal.classList.add('hidden');
+                }
+            } catch {
+                mostrarToast('Erro de conexão com o servidor.', 'erro');
+            }
+        }
+
+        async function confirmarRedefinicaoSenha(e) {
+            e.preventDefault();
+            const email = document.getElementById('rec-email').value.trim();
+            const codigo = document.getElementById('rec-codigo').value.trim();
+            const novaSenha = document.getElementById('rec-nova-senha').value;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/redefinir-senha`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, codigo, novaSenha })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    return mostrarToast(data.erro || 'Não foi possível redefinir a senha.', 'erro');
+                }
+
+                mostrarToast(data.mensagem, 'sucesso');
+                document.getElementById('rec-codigo').value = '';
+                document.getElementById('rec-nova-senha').value = '';
+                document.getElementById('aviso-codigo-local').classList.add('hidden');
+                document.getElementById('auth-email').value = email;
+                alternarModoAuth('login');
+            } catch {
+                mostrarToast('Erro de conexão com o servidor.', 'erro');
+            }
+        }
+
+        function aplicarUsuarioNaInterface(usuario) {
+            document.getElementById('usuario-logado-nome').innerText = usuario?.nome || 'Usuário';
+            document.getElementById('usuario-logado-email').innerText = usuario?.email || '';
+        }
+
+        function sairDaConta() {
+            setToken('');
+            zerarTelaVisual();
+            mostrarGateAuth(true);
+            mostrarToast('Sessão encerrada. Dados da tela zerados.', 'info');
+        }
+
+        async function verificarSessaoInicial() {
+            try {
+                const st = await fetch(`${API_URL}/status`);
+                if (st.ok) {
+                    const info = await st.json();
+                    document.getElementById('auth-status-api').innerText = info.smtpAtivo
+                        ? 'API Online • SMTP Ativo'
+                        : 'API Online • E-mail Local';
+                } else {
+                    document.getElementById('auth-status-api').innerText = 'API Offline';
+                }
+            } catch {
+                document.getElementById('auth-status-api').innerText = 'API Offline';
+            }
+
+            if (!getToken()) {
+                mostrarGateAuth(true);
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/auth/me`, { headers: headersAuth() });
+                if (!res.ok) {
+                    setToken('');
+                    mostrarGateAuth(true);
+                    return;
+                }
+                const data = await res.json();
+                aplicarUsuarioNaInterface(data.usuario);
+                mostrarGateAuth(false);
+                atualizarTudo();
+            } catch {
+                mostrarGateAuth(true);
+            }
+        }
+
         function toggleSidebar() {
             sidebarAberta = !sidebarAberta;
             const sidebar = document.getElementById('sidebar');
@@ -569,17 +896,17 @@
             atualizarTudo();
         }
 
-        // ==================== PRATOS & RECEITAS ====================
         async function carregarPratos() {
             try {
-                const res = await fetch(`${API_URL}/pratos`);
+                const res = await fetch(`${API_URL}/pratos`, { headers: headersAuth() });
+                if (res.status === 401) return sairDaConta();
                 const pratos = await res.json();
                 document.getElementById('total-pratos').innerText = pratos.length;
                 document.getElementById('status-api').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online';
 
                 const listaRecentes = document.getElementById('lista-pratos-recentes');
                 if (pratos.length === 0) {
-                    listaRecentes.innerHTML = '<p class="text-zinc-500 text-xs py-4 text-center font-serifjp">Nenhum prato cadastrado ainda.</p>';
+                    listaRecentes.innerHTML = '<p class="text-zinc-500 text-xs py-4 text-center font-serifjp">Nenhum prato cadastrado nesta conta.</p>';
                 } else {
                     listaRecentes.innerHTML = pratos.slice(0, 4).map(p => `
                         <div class="flex items-center justify-between p-3 rounded-xl bg-kuro-950/70 border border-kuro-800/80 hover:border-akane-500/40 transition-colors">
@@ -611,14 +938,14 @@
                     </tr>
                 `).join('');
                 lucide.createIcons();
-            } catch (e) {}
+            } catch {}
         }
 
         async function abrirGerenciarReceita(idPrato, nomePrato) {
             document.getElementById('receita-prato-id').value = idPrato;
             document.getElementById('receita-prato-nome').innerText = `Composição do prato: ${nomePrato}`;
-            
-            const resIng = await fetch(`${API_URL}/ingredientes`);
+
+            const resIng = await fetch(`${API_URL}/ingredientes`, { headers: headersAuth() });
             const ingredientes = await resIng.json();
             document.getElementById('select-ingrediente-receita').innerHTML = ingredientes.map(i => `<option value="${i.id}">${i.nome} (${i.unidade})</option>`).join('');
 
@@ -627,10 +954,10 @@
         }
 
         async function carregarItensReceita(idPrato) {
-            const res = await fetch(`${API_URL}/receitas/${idPrato}`);
+            const res = await fetch(`${API_URL}/receitas/${idPrato}`, { headers: headersAuth() });
             const itens = await res.json();
             const container = document.getElementById('lista-ingredientes-receita');
-            
+
             if (itens.length === 0) {
                 container.innerHTML = `<p class="text-zinc-500 text-xs text-center py-3 font-serifjp">Nenhum insumo vinculado a este prato ainda.</p>`;
                 return;
@@ -654,7 +981,7 @@
 
             const res = await fetch(`${API_URL}/receitas`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headersAuth({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({ id_prato, id_ingrediente, quantidade_necessaria })
             });
             if (!res.ok) return mostrarToast("Erro ao vincular insumo.", "erro");
@@ -663,7 +990,7 @@
         }
 
         async function deletarItemReceita(idReceita, idPrato, nome) {
-            await fetch(`${API_URL}/receitas/${idReceita}`, { method: 'DELETE' });
+            await fetch(`${API_URL}/receitas/${idReceita}`, { method: 'DELETE', headers: headersAuth() });
             mostrarToast(`Insumo ${nome} removido da receita.`, "info");
             carregarItensReceita(idPrato);
         }
@@ -688,17 +1015,21 @@
             e.preventDefault();
             const id = document.getElementById('prato-id').value;
             const dados = { nome: document.getElementById('prato-nome').value, tipo: document.getElementById('prato-tipo').value, tempo_preparo: document.getElementById('prato-tempo').value };
-            const res = await fetch(id ? `${API_URL}/pratos/${id}` : `${API_URL}/pratos`, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+            const res = await fetch(id ? `${API_URL}/pratos/${id}` : `${API_URL}/pratos`, {
+                method: id ? 'PUT' : 'POST',
+                headers: headersAuth({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify(dados)
+            });
             if (!res.ok) return mostrarToast("Erro ao salvar prato.", "erro");
             fecharModal('modal-prato');
             mostrarToast(id ? "Prato atualizado!" : "Prato cadastrado!");
             atualizarTudo();
         }
 
-        // ==================== INGREDIENTES ====================
         async function carregarIngredientes() {
             try {
-                const res = await fetch(`${API_URL}/ingredientes`);
+                const res = await fetch(`${API_URL}/ingredientes`, { headers: headersAuth() });
+                if (res.status === 401) return sairDaConta();
                 const ingredientes = await res.json();
                 document.getElementById('total-ingredientes').innerText = ingredientes.length;
 
@@ -717,7 +1048,7 @@
 
                 const tbody = document.getElementById('tabela-ingredientes-corpo');
                 if (ingredientes.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-zinc-500 font-serifjp">Estoque vazio.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-zinc-500 font-serifjp">Estoque vazio nesta conta.</td></tr>`;
                     return;
                 }
                 tbody.innerHTML = ingredientes.map(i => {
@@ -738,7 +1069,7 @@
                         </tr>
                     `;
                 }).join('');
-            } catch (e) {}
+            } catch {}
         }
 
         function abrirModalIngrediente() {
@@ -761,17 +1092,21 @@
             e.preventDefault();
             const id = document.getElementById('ingrediente-id').value;
             const dados = { nome: document.getElementById('ingrediente-nome').value, estoque_atual: document.getElementById('ingrediente-qtd').value, unidade: document.getElementById('ingrediente-unidade').value };
-            const res = await fetch(id ? `${API_URL}/ingredientes/${id}` : `${API_URL}/ingredientes`, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+            const res = await fetch(id ? `${API_URL}/ingredientes/${id}` : `${API_URL}/ingredientes`, {
+                method: id ? 'PUT' : 'POST',
+                headers: headersAuth({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify(dados)
+            });
             if (!res.ok) return mostrarToast("Erro ao salvar insumo.", "erro");
             fecharModal('modal-ingrediente');
             mostrarToast("Insumo salvo com sucesso!");
             atualizarTudo();
         }
 
-        // ==================== COZINHEIROS ====================
         async function carregarCozinheiros() {
             try {
-                const res = await fetch(`${API_URL}/cozinheiros`);
+                const res = await fetch(`${API_URL}/cozinheiros`, { headers: headersAuth() });
+                if (res.status === 401) return sairDaConta();
                 const cozinheiros = await res.json();
                 document.getElementById('total-cozinheiros').innerText = cozinheiros.length;
 
@@ -792,7 +1127,7 @@
                         </td>
                     </tr>
                 `).join('');
-            } catch (e) {}
+            } catch {}
         }
 
         function abrirModalCozinheiro() {
@@ -815,14 +1150,17 @@
             e.preventDefault();
             const id = document.getElementById('cozinheiro-id').value;
             const dados = { nome: document.getElementById('cozinheiro-nome').value, nivel: document.getElementById('cozinheiro-nivel').value, especialidade: document.getElementById('cozinheiro-especialidade').value };
-            const res = await fetch(id ? `${API_URL}/cozinheiros/${id}` : `${API_URL}/cozinheiros`, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+            const res = await fetch(id ? `${API_URL}/cozinheiros/${id}` : `${API_URL}/cozinheiros`, {
+                method: id ? 'PUT' : 'POST',
+                headers: headersAuth({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify(dados)
+            });
             if (!res.ok) return mostrarToast("Erro ao salvar profissional.", "erro");
             fecharModal('modal-cozinheiro');
             mostrarToast("Profissional salvo com sucesso!");
             atualizarTudo();
         }
 
-        // ==================== EXCLUSÃO ====================
         let exclusaoPendente = { rota: null, id: null };
         function deletarItem(rota, id, nomeItem = 'este registro') {
             exclusaoPendente = { rota, id };
@@ -836,20 +1174,24 @@
             if (!rota || !id) return;
             fecharModal('modal-confirmar-exclusao');
             try {
-                const res = await fetch(`${API_URL}/${rota}/${id}`, { method: 'DELETE' });
+                const res = await fetch(`${API_URL}/${rota}/${id}`, { method: 'DELETE', headers: headersAuth() });
                 if (!res.ok) return mostrarToast("Erro ao excluir (verifique vínculos ativos).", "erro");
                 mostrarToast("Registro removido.", "info");
                 atualizarTudo();
-            } catch (e) {}
+            } catch {}
         });
 
         function atualizarTudo() {
+            if (!getToken()) return zerarTelaVisual();
             carregarPratos();
             carregarIngredientes();
             carregarCozinheiros();
         }
 
-        window.onload = () => { lucide.createIcons(); atualizarTudo(); };
+        window.onload = () => {
+            lucide.createIcons();
+            verificarSessaoInicial();
+        };
     </script>
 </body>
 </html>
